@@ -1,11 +1,3 @@
-# OPC UA South (`opcua-south.py`) — UI Node Mapping Dokümantasyonu
-
-Bu doküman, `opcua-south.py` içindeki `map` konfigürasyonunun **UI üzerinden nasıl girileceğini** tanımlar. Amaç: kullanıcı UI'da tag tanımlarken **hangi alanların hangi veri tiplerinde geçerli olduğunu** netleştirmek ve OPC UA test server projesi geliştirmek için gerekli bilgileri sağlamak.
-
-> **Not:** OPC UA (Open Platform Communications Unified Architecture), endüstriyel otomasyon sistemlerinde cihazlar ve yazılımlar arasında güvenli ve platformdan bağımsız veri alışverişini sağlayan bir iletişim protokolüdür. Modbus'tan farklı olarak, OPC UA'da register grupları yoktur; bunun yerine **Node ID**'ler kullanılır.
-
----
-
 ## OPC UA Temel Kavramları
 
 ### Node ID (Düğüm Tanımlayıcısı)
@@ -438,8 +430,3 @@ OPC UA test server projesi için şu test senaryoları önerilir:
 5. **Hata Senaryoları**: Geçersiz Node ID, olmayan node, tip uyumsuzluğu testleri
 6. **Güvenlik Testleri**: Kimlik doğrulama, şifreleme testleri
 7. **Subscription Testleri**: Değer değişikliklerini dinleme (ileri seviye)
-
----
-
-Bu dokümantasyon, OPC UA test server projesi geliştirmek ve UI'da tag konfigürasyonu yapmak için gerekli tüm bilgileri içermektedir.
-
