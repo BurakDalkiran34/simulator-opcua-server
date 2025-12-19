@@ -1,0 +1,21 @@
+{
+  "name": "opcua-server",
+  "version": "1.0.0",
+  "description": "OPC UA Server with examples for all data types",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "keywords": [
+    "opcua",
+    "server",
+    "industrial"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "node-opcua": "^2.114.0"
+  }
+}
+
