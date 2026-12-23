@@ -9,10 +9,14 @@ const {
   AttributeIds,
   coerceNodeId
 } = require("node-opcua");
+const os = require("os");
 
 const server = new OPCUAServer({
   port: 4840,
   resourcePath: "/UA/MyLittleServer",
+  // Tüm network interface'lerini dinle (0.0.0.0 = tüm IP adresleri)
+  // Bu sayede hem hostname hem de IP adresi ile bağlanılabilir
+  hostname: "0.0.0.0",
   buildInfo: {
     productName: "OPC UA Test Server",
     buildNumber: "1.0.0",
@@ -21,7 +25,11 @@ const server = new OPCUAServer({
   serverInfo: {
     applicationUri: makeApplicationUrn("%FQDN%", "MyLittleServer"),
     productUri: "urn:OPC-UA-Test-Server"
-  }
+  },
+  // Anonymous bağlantılara izin ver (test için)
+  allowAnonymous: true,
+  // Server capabilities - endpoint'lerin düzgün oluşturulması için
+  capabilitiesForMDNS: []
 });
 
 async function main() {
@@ -519,7 +527,64 @@ async function main() {
   
   const endpointUrl = server.getEndpointUrl();
   console.log("\n✅ OPC UA Server başarıyla başlatıldı!");
-  console.log(`📍 Endpoint URL: ${endpointUrl}`);
+  console.log(`📍 Endpoint URL (hostname): ${endpointUrl}`);
+  
+  // IP adreslerini bul ve göster
+  const networkInterfaces = os.networkInterfaces();
+  const ipAddresses = [];
+  for (const interfaceName in networkInterfaces) {
+    const interfaces = networkInterfaces[interfaceName];
+    for (const iface of interfaces) {
+      // IPv4 adreslerini al ve loopback olmayanları göster
+      if (iface.family === "IPv4" && !iface.internal) {
+        ipAddresses.push(iface.address);
+      }
+    }
+  }
+  
+  if (ipAddresses.length > 0) {
+    console.log("\n🌐 IP Adresi ile Bağlantı URL'leri:");
+    ipAddresses.forEach(ip => {
+      const ipEndpointUrl = endpointUrl.replace(/opc\.tcp:\/\/[^:]+/, `opc.tcp://${ip}`);
+      console.log(`   ${ipEndpointUrl}`);
+    });
+  }
+  
+  // Endpoint bilgilerini göster (mümkünse)
+  try {
+    // node-opcua'da endpoint bilgilerine erişim farklı olabilir
+    if (server.engine && server.engine.endpoints) {
+      const endpoints = server.engine.endpoints;
+      console.log("\n📋 Mevcut Endpoint'ler:");
+      endpoints.forEach((endpoint, index) => {
+        console.log(`  ${index + 1}. ${endpoint.endpointUrl || endpointUrl}`);
+        if (endpoint.securityPolicyUri) {
+          console.log(`     Security Policy: ${endpoint.securityPolicyUri}`);
+        }
+        if (endpoint.securityMode !== undefined) {
+          console.log(`     Security Mode: ${endpoint.securityMode}`);
+        }
+      });
+    } else {
+      // Endpoint bilgileri mevcut değilse genel bilgi ver
+      console.log("\n📋 Endpoint Bilgileri:");
+      console.log("   - Security Policy: None (destekleniyor)");
+      console.log("   - Security Mode: None (destekleniyor)");
+      console.log("   - User Identity: Anonymous (destekleniyor)");
+    }
+  } catch (err) {
+    // Endpoint bilgileri alınamazsa genel bilgi göster
+    console.log("\n📋 Endpoint Bilgileri:");
+    console.log("   - Security Policy: None (destekleniyor)");
+    console.log("   - Security Mode: None (destekleniyor)");
+    console.log("   - User Identity: Anonymous (destekleniyor)");
+  }
+  
+  console.log("\n💡 İstemci bağlantı hatası alıyorsanız:");
+  console.log("   - Yukarıdaki IP adresi ile endpoint URL'lerinden birini kullanın");
+  console.log("   - Security Policy: None seçin");
+  console.log("   - Security Mode: None seçin");
+  console.log("   - User Identity: Anonymous seçin");
   console.log("\nSunucuyu durdurmak için Ctrl+C tuşlarına basın.");
 }
 
